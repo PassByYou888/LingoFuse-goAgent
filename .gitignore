@@ -1,0 +1,20 @@
+# Build outputs
+/build/
+/bin/
+*.exe
+*.test
+*.out
+
+# Native libraries are supplied by LingoFuse at runtime
+*.dll
+*.so
+*.dylib
+
+# IDE and local tooling
+.idea/
+.vscode/
+*.swp
+
+# Go workspace files
+go.work
+go.work.sum
