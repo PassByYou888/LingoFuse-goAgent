@@ -1,8 +1,54 @@
 # LingoFuse-goAgent — Z-AgentHub 的 Go 客户端
 
+[English](README.md) | 简体中文
+
 **LingoFuse-goAgent 是 [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub) 的官方 Go 客户端。** 它通过统一的 LingoFuse JSON 协议连接服务端，不包含自建 Python LLM/Agent 服务。
 
 所有智能体能力——本地/远程模型、多模态输入、结构化输出、会话、任务编排、MCP 与鉴权——统一由 Z-AgentHub 提供；本模块只提供 Go 客户端与互通探针。
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Go：做值班控制面，不做另一个聊天标签页
+
+平台和 SRE 团队信任 Go，是因为小二进制好发布、行为也好推理。这个特性同样适合做 Agent 的控制面：读取告警、提出变更，并在真正动手前停下来等人确认。
+
+### 值班场景：脚本与 Agent 控制面
+
+| 值班场景 | 手写脚本 | Go 客户端加 Hub |
+| --- | --- | --- |
+| 查看故障 Pod | 从笔记里拷命令 | 工具读取实时状态 |
+| 关联事件 | 人工对时间戳 | 会话保留证据 |
+| 重启服务 | 直接拿凭据执行 | 审批后执行受限调用 |
+
+### 从告警到获准执行
+
+```mermaid
+flowchart TD
+    Alert["告警触发"] --> GoTool["Go 工具提供者 / 网关"]
+    GoTool -->|"LingoFuse IPC"| Hub["Z-AgentHub 分诊"]
+    Hub --> Read["读取指标、日志、事件"]
+    Read --> Plan["提出修复方案"]
+    Plan --> Human{"值班人批准？"}
+    Human -- "是" --> Act["执行受控 Go 动作"]
+    Human -- "否" --> Note["记录决定"]
+    Act --> Audit["写入会话审计轨迹"]
+```
+
+### 值班闭环真正累的点
+
+- 错误处理、上下文取消和重试写对了很啰嗦，匆忙中的修复容易留下没关的 goroutine 或请求。
+- 每接一个新工具，就要在现有客户端外再手写一层 HTTP 或 gRPC 适配。
+- 给 Agent 很宽的凭据不可接受；看不见真实信号、只会聊天的 Agent 又没用。
+
+### Go 客户端与工具网关能打开什么
+
+- 把现有 Go 客户端和运维检查暴露成 LingoFuse 工具；单个二进制成为 Z-AgentHub 与内部系统之间的受控边界。
+- 由 Z-AgentHub 规划故障排查、调用日志或状态工具，任何写操作前先暂停等人工批准。
+- 会话可与 Web 控制台和桌面客户端共享，网页、值班终端看到同一份证据和计划。
+
+推理和会话记录归 Z-AgentHub；并发、受限动作和现有客户端集成归 Go。本仓库提供客户端、探针和工具提供者范式。
 
 ---
 

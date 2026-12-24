@@ -1,8 +1,54 @@
 # LingoFuse-goAgent — Go Client for Z-AgentHub
 
+English | [简体中文](README_zh.md)
+
 **Official Go client for [Z-AgentHub](https://github.com/PassByYou888/Z-AgentHub).** It connects to the unified LingoFuse JSON protocol and does not contain a self-hosted Python LLM or agent service.
 
 All agent capabilities — local or remote models, multimodal input, structured output, sessions, task orchestration, MCP and authentication — are provided by Z-AgentHub. This module supplies the Go client and an interoperability probe.
+
+---
+
+<!-- z-agenthub-language-fit-start -->
+
+## Go: an on-call control plane, not another chat tab
+
+Platform and SRE teams trust Go because a small binary is easy to ship and easy to reason about. The same property makes it a natural control plane for Agents that must inspect alerts, propose changes and wait for a human before acting.
+
+### On-call moment: script vs. Agent control plane
+
+| On-call moment | Hand-written script | Go client + Hub |
+| --- | --- | --- |
+| Read a failing pod | Copy command from notes | Tool fetches live status |
+| Correlate events | Manual timestamps | Session keeps evidence |
+| Restart a service | Direct credentials | Approval then bounded call |
+
+### Alert to approved action
+
+```mermaid
+flowchart TD
+    Alert["Alert fires"] --> GoTool["Go tool provider / gateway"]
+    GoTool -->|"LingoFuse IPC"| Hub["Z-AgentHub triage"]
+    Hub --> Read["Read metrics, logs, events"]
+    Read --> Plan["Proposed remediation"]
+    Plan --> Human{"On-call approves?"}
+    Human -- "yes" --> Act["Run bounded Go action"]
+    Human -- "no" --> Note["Record decision"]
+    Act --> Audit["Audit trail in session"]
+```
+
+### Where the on-call loop hurts
+
+- Handling errors, context cancellation and retries correctly is verbose, and a rushed fix can leave a goroutine or request behind.
+- Every new tool integration adds another hand-written HTTP or gRPC adapter around an existing client.
+- An Agent with broad credentials is unacceptable; an Agent that cannot see real signals is useless.
+
+### What a Go client and tool gateway unlock
+
+- Expose existing Go clients and operational checks as LingoFuse tools; the single binary becomes the controlled edge between Z-AgentHub and your systems.
+- Let Z-AgentHub plan an incident investigation, call a tool for logs or status, then pause for approval before any mutating step.
+- Keep sessions shared with web consoles and desktop clients, so a page and an on-call terminal see the same evidence and plan.
+
+Z-AgentHub owns the reasoning and the session transcript; Go owns concurrency, bounded actions and integration with your existing clients. This repository provides the client, probe and tool-provider pattern.
 
 ---
 
